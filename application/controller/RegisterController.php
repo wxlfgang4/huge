@@ -2,46 +2,38 @@
 
 /**
  * RegisterController
- * Register new user
+ * Register new user. Only admins (user_account_type 7) can create new accounts.
  */
 class RegisterController extends Controller
 {
     /**
-     * Construct this object by extending the basic Controller class. The parent::__construct thing is necessary to
-     * put checkAuthentication in here to make an entire controller only usable for logged-in users (for sure not
-     * needed in the RegisterController).
+     * Construct this object by extending the basic Controller class.
+     * The admin check applies to the entire controller, so register_action can't be called directly either.
      */
     public function __construct()
     {
         parent::__construct();
+
+        // only admins (= users that have role type 7) may register new users
+        Auth::checkAdminAuthentication();
     }
 
     /**
      * Register page
-     * Show the register form, but redirect to main-page if user is already logged-in
+     * Show the register form (admins only, see constructor)
      */
     public function index()
     {
-        if (LoginModel::isUserLoggedIn()) {
-            Redirect::home();
-        } else {
-            $this->View->render('register/index');
-        }
+        $this->View->render('register/index');
     }
 
     /**
      * Register page action
-     * POST-request after form submit
+     * POST-request after form submit. The admin stays logged in and goes back to the register form.
      */
     public function register_action()
     {
-        $registration_successful = RegistrationModel::registerNewUser();
-
-        if ($registration_successful) {
-            Redirect::to('login/index');
-        } else {
-            Redirect::to('register/index');
-        }
+        RegistrationModel::registerNewUser();
+        Redirect::to('register/index');
     }
-
 }

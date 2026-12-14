@@ -231,37 +231,6 @@ body {
 .login-box :-ms-input-placeholder { color: #777; opacity: 0.5; }
 .login-box input:-moz-placeholder { color: #777; opacity: 0.5; }
 
-.register-box {
-    display: table-cell;
-    color: #fff;
-    background-color: #252525;
-    padding: 20px 50px 45px 50px;
-    width: 49%;
-    box-sizing: border-box;
-    font-weight: 400;
-    margin: 0;
-    text-transform: uppercase;
-}
-.register-box h2 {
-    color: #fff;
-}
-.register-box a {
-    width: 100%;
-    display: block;
-    box-sizing: border-box; /* modern way to say width:100% without padding */
-    background-color: transparent;
-    border: 2px solid #fff;
-    padding: 15px 20px;
-    margin-bottom: 10px;
-    text-decoration: none;
-    text-align: center;
-    color: #fff;
-}
-.register-box a:hover {
-    background-color: #ffffff;
-    color: #252525;
-}
-
 /* error page */
 .red-text {
     color: red;

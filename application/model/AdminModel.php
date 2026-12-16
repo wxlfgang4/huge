@@ -92,4 +92,44 @@ class AdminModel
             return true;
         }
     }
+
+    /**
+     * A6: Setzt die Gruppe (user_account_type) eines Users
+     *
+     * @param int $userId
+     * @param int $groupId
+     * @return bool
+     */
+    public static function setUserGroup($userId, $groupId)
+    {
+        // eigene Gruppe nicht aenderbar, sonst sperrt sich der Admin selbst aus
+        if ($userId == Session::get('user_id')) {
+            Session::add('feedback_negative', Text::get('FEEDBACK_GROUP_CANT_CHANGE_OWN'));
+            return false;
+        }
+
+        if (!UserGroupModel::groupExists($groupId)) {
+            Session::add('feedback_negative', Text::get('FEEDBACK_GROUP_CHANGE_FAILED'));
+            return false;
+        }
+
+        $database = DatabaseFactory::getFactory()->getConnection();
+
+        $query = $database->prepare("UPDATE users SET user_account_type = :group_id WHERE user_id = :user_id LIMIT 1");
+        $query->execute(array(
+            ':group_id' => $groupId,
+            ':user_id' => $userId
+        ));
+
+        if ($query->rowCount() == 1) {
+            Session::add('feedback_positive', Text::get('FEEDBACK_GROUP_CHANGE_SUCCESSFUL'));
+            // User ausloggen, damit die neuen Rechte sofort gelten (Gruppe steht in der Session)
+            self::resetUserSession($userId);
+            return true;
+        }
+
+        // rowCount 0 = gleiche Gruppe gewaehlt oder User existiert nicht
+        Session::add('feedback_negative', Text::get('FEEDBACK_GROUP_CHANGE_FAILED'));
+        return false;
+    }
 }

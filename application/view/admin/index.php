@@ -21,6 +21,7 @@
                     <td>Username</td>
                     <td>User's email</td>
                     <td>Activated ?</td>
+                    <td>Gruppe</td>
                     <td>Link to user's profile</td>
                     <td>suspension Time in days</td>
                     <td>Soft delete</td>
@@ -38,6 +39,20 @@
                         <td><?= $user->user_name; ?></td>
                         <td><?= $user->user_email; ?></td>
                         <td><?= ($user->user_active == 0 ? 'No' : 'Yes'); ?></td>
+                        <td>
+                            <!-- A6: Gruppe auswaehlen -->
+                            <form action="<?= Config::get('URL'); ?>admin/actionChangeUserGroup" method="post">
+                                <input type="hidden" name="user_id" value="<?= $user->user_id; ?>" />
+                                <select name="group_id" onchange="this.form.submit()">
+                                    <?php foreach ($this->groups as $group) { ?>
+                                        <option value="<?= $group->group_id; ?>" <?php if ($group->group_id == $user->user_account_type) { ?>selected<?php } ?>>
+                                            <?= $group->group_name; ?>
+                                        </option>
+                                    <?php } ?>
+                                </select>
+                                <noscript><input type="submit" value="Speichern" /></noscript>
+                            </form>
+                        </td>
                         <td>
                             <a href="<?= Config::get('URL') . 'profile/showProfile/' . $user->user_id; ?>">Profile</a>
                         </td>
